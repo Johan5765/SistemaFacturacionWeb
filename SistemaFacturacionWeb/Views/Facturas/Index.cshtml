@@ -1,0 +1,48 @@
+﻿@model IEnumerable<SistemaFacturacionWeb.Models.Factura>
+
+@{
+    ViewData["Title"] = "Facturas";
+}
+
+<h1>Listado de Facturas</h1>
+
+<p>
+    <a class="btn btn-primary" asp-action="Create">Crear Nueva Factura</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th class="text-end">Total Bruto</th>
+            <th class="text-end">Impuestos</th>
+            <th class="text-end">Total Neto</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var factura in Model)
+        {
+            <tr>
+                <td>@factura.Id</td>
+                <td>@factura.Cliente?.Nombre</td>
+                <td>@factura.Fecha.ToShortDateString()</td>
+                <td class="text-end">@factura.TotalBruto.ToString("C")</td>
+                <td class="text-end">@factura.Impuestos.ToString("C")</td>
+                <td class="text-end">@factura.TotalNeto.ToString("C")</td>
+                <td>
+                    <a asp-action="Detalles" asp-route-id="@factura.Id" class="btn btn-info btn-sm">Detalles</a>
+
+                    <form asp-action="Eliminar" method="post" style="display:inline;"
+                          onsubmit="return confirm('¿Seguro que deseas eliminar la factura #@factura.Id?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@factura.Id" />
+                        <button type="submit" class="btn btn-danger btn-sm ms-1">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

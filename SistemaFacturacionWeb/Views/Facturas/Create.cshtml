@@ -1,0 +1,128 @@
+﻿@{
+    ViewData["Title"] = "Facturar";
+}
+
+<h2>Facturar</h2>
+
+<form method="post" onsubmit="return validarFactura()">
+    <input type="text"
+           id="buscadorProductos"
+           class="form-control mb-3"
+           placeholder="Buscar producto..."
+           onkeyup="filtrarProductos()">
+    <!-- CONTENEDOR 50/50 -->
+    <!-- CONTENEDOR 50/50 -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+
+        <!-- MITAD IZQUIERDA: CARDS EN 2 FILAS -->
+        <div style="
+         display: grid;
+         grid-template-columns: repeat(2, 1fr);
+         gap: 10px;
+         max-height: 80vh;
+         overflow-y: auto;
+         padding-right: 5px;
+         ">
+
+            
+
+
+            @foreach (var p in ViewBag.Productos)
+            {
+                <div class="card producto-card" style="width: 100%; border-radius: 10px; box-shadow: 0 0 4px #ccc;">
+
+                    <div class="img-container">
+                        <img src="@p.ImageURL" class="img-fix" alt="@p.Nombre">
+                    </div>
+
+                    <div class="card-body">
+                        <h5 class="card-title">@p.Nombre</h5>
+
+                        <input type="number"
+                               min="1"
+                               class="form-control mb-2"
+                               placeholder="Cantidad"
+                               id="cantidad_@p.Id" />
+
+                        <button type="button"
+                                class="btn btn-primary w-100"
+                                onclick="agregarProducto('@p.Id', '@p.Nombre', @p.PrecioUnitario,@p.Stock)">
+                            Agregar
+                        </button>
+                    </div>
+                </div>
+
+            }
+        </div>
+
+        <!-- MITAD DERECHA: CLIENTE + TABLA + TOTAL -->
+        <div style="display: flex; flex-direction: column;">
+
+            
+            <div class="mb-3">
+                <label>Cliente</label>
+                <input type="text" id="buscarCliente" class="form-control"
+                       placeholder="Buscar y seleccionar un cliente existente..."
+                       onkeyup="filtrarClientes()">
+
+                <div id="listaClientes"
+                     style="background:white; border:1px solid #ccc; border-radius:5px; max-height:150px; overflow-y:auto; display:none;">
+                </div>
+
+                <!-- Aquí se guarda el ID real del cliente -->
+                <input type="hidden" name="ClienteID" id="clienteID">
+            </div>
+
+
+            <h4>Productos agregados</h4>
+            <div style="
+                    flex: 1;
+                    max-height: calc(100vh - 350px);
+                    overflow-y: auto;
+                    background: #f8f8f8;
+                    padding: 15px;
+                    border-radius: 10px;
+                    box-shadow: 0 0 5px #ccc;
+                ">
+                <table class="table table-bordered" id="tablaProductos">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cant.</th>
+                            <th>Precio</th>
+                            <th>Subtotal</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaBody"></tbody>
+                </table>
+            </div>
+            <h5 style="text-align:right">Subtotal: RD$ <span id="subtotalGeneral">0</span></h5>
+            <h5 style="text-align:right">ITBIS (18%): RD$ <span id="impuestosGeneral">0</span></h5>
+            <h4 style="text-align:right; font-weight:bold">Total: RD$ <span id="totalGeneral">0</span></h4>
+
+            <button class="btn btn-success w-100" type="submit">Generar Factura</button>
+
+            <div id="inputsOcultos"></div>
+
+        </div>
+
+    </div>
+</form>
+<script>
+    let clientes = [
+        @for (int i = 0; i < ViewBag.Clientes.Count; i++)
+        {
+                var c = ViewBag.Clientes[i];
+                var coma = (i < ViewBag.Clientes.Count - 1) ? "," : "";
+                @: { id: "@c.Id", nombre: "@c.Nombre" }@coma
+        }
+    ];
+</script>
+<script src="~/js/facturacion.js">
+</script>
+
+
+
+
+
